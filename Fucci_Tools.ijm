@@ -1124,38 +1124,42 @@ macro "Reanalyze Action Tool - Cad8DccCd54D9bCed8D88C676DdfC7adDd2Cbc5D99CefeD1c
 //requires an open results table and the corresponding image
 //first run intialise and tweak parameters or load a processed dataset
 
-//check the imageIds match
+// Check that image title matches the "Image_ID" entry in Results table
 	testID = getTitle();
 	dataID = getResultString("Image_ID", 1);
-	
-	if (testID == dataID) {}
-		else {
-			choice = getBoolean("The Image name does not match the ImageID in the results table, continue?");
-			}
-	
-	if (choice == 0) {exit("Please load matching datasets");} 
-		else {
-			if (choice == 1) {}
-		}
 
+// Debug print
+// print(testID + " " + dataID);
+
+	if (testID == dataID) {
+    	print("PASS");
+	} else {
+    	choice = getBoolean("The Image name does not match the ImageID in the results table. Continue?");
+    
+    	if (!choice) {
+        	exit("Please load matching datasets");
+    	}
+}
 
 //get dimensions
     Stack.getDimensions(width, height, channels, slices, frames);		
     Stack.setDisplayMode("composite");
     Stack.setActiveChannels(11111);
 
-//draws the tracking table
-    requires("1.41g");
-	title1 = Image+"_Tracking Table";
-	title2 = "["+title1+"]";
+// Requires ImageJ 1.41g or later
+	requires("1.41g");
+
+// Get image title
+	imgTitle = getTitle();
+	title1 = imgTitle + "_Tracking Table";
+	title2 = "[" + title1 + "]";
 	f = title2;
 
-	if (isOpen(title1)) {
-	}
-		else {
-			run("Table...", "name="+title2+" width=1000 height=300");
-			print(f, "\\Headings: \tImage_ID\tTrack\tMother?\tFrame\tX\tY\tCh1_Mean\tCh2_Mean\tCh3_Mean\tCh4_Mean\tCh5_Mean\tCilia_COMX\tCilia_COMY\tDistance_to_Cilia_(um)\tLength\tFeret\tStraightness\tKurt\tSkew\tAngle");
-		}   
+// Create the table only if it’s not already open
+	if (!isOpen(title1)) {
+    	run("Table...", "name=" + title2 + " width=1000 height=300");
+    	print(f, "\\Headings:\tImage_ID\tTrack\tMother?\tFrame\tX\tY\tCh1_Mean\tCh2_Mean\tCh3_Mean\tCh4_Mean\tCh5_Mean\tCilia_COMX\tCilia_COMY\tDistance_to_Cilia_(um)\tLength\tFeret\tStraightness\tKurt\tSkew\tAngle");
+	}  
 
 	setBatchMode(true);
 //get the x and y values into two arrays
