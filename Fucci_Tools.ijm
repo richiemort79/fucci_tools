@@ -1830,8 +1830,13 @@ function conf_index (index, column1, column2, length) {
 		}
 	}
 	if (toString(values[0]) == "NaN") {} else { 	
+		//variance[] holds the sum of squared deviations: divide by n-1 for the sample variance before the square root
 		for (i=0; i<variance.length; i++) {
-			standard_deviation = Array.concat(standard_deviation, sqrt(variance[i]));
+			if (count > 1) {
+				standard_deviation = Array.concat(standard_deviation, sqrt(variance[i]/(count-1)));
+			} else {
+				standard_deviation = Array.concat(standard_deviation, 0);
+			}
 		}
 
 		for (i=0; i<standard_deviation.length; i++) {
