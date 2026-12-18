@@ -1537,37 +1537,82 @@ function get_profile(profile_path) {
 			print("No fucci_tools_profile.txt in your /Macros directory using defaults.............");
 		} else {
 
-//open the file as a string
-			filestring = File.openAsString(profile); 
+//open the file and read it line by line as "key = value" pairs
+//lines can be in any order; blank lines and anything after a # are ignored
+//any key that is missing keeps its default value
+			filestring = File.openAsString(profile);
 			row = split(filestring, "\n");
-			
-//get the values form the file
-			pro_time_step = substring(row[0],16,lengthOf(row[0]));
-			pro_scale = substring(row[1],12,lengthOf(row[1]));
-			pro_number_channels = substring(row[2],22,lengthOf(row[2]));
-			
-			channels = substring(row[3],15,lengthOf(row[3]));
-			channels1 = split(channels,",");
-			
-			//make order array
-			for (i=0; i<lengthOf(channels1); i++) {
-				addToArray(channels1[i],pro_channels,i);
-			}	
-			
-			order = substring(row[4],20,lengthOf(row[4]));
-			//make order array
-			for (i=0; i<lengthOf(order); i++) {
-				addToArray(substring(order,i,i+1),pro_channel_order,i);
-			}	
-			
-			pro_view = substring(row[5],11,lengthOf(row[5]));
-			pro_norm = substring(row[6],11,lengthOf(row[6]));
-			pro_crop = substring(row[7],11,lengthOf(row[7]));
-			pro_track = substring(row[8],12,lengthOf(row[8]));
-			pro_track_step = substring(row[9],17,lengthOf(row[9]));
-			pro_view2 = substring(row[10],12,lengthOf(row[10]));
-			pro_diameter = substring(row[11],15,lengthOf(row[11]));
+
+			for (r=0; r<row.length; r++) {
+				line = row[r];
+				hash = indexOf(line, "#");
+				if (hash >= 0) {line = substring(line, 0, hash);}//drop comments, including ones after a value
+				line = trim_string(line);
+				eq = indexOf(line, "=");
+				if (line == "") {
+					//skip blank lines and comments
+				} else if (eq < 1) {
+					print("fucci_tools_profile.txt: ignoring line without 'key = value': "+line);
+				} else {
+					key = trim_string(substring(line, 0, eq));
+					value = trim_string(substring(line, eq+1));
+
+//numbers
+					if (key == "pro_time_step") {pro_time_step = profile_number(key, value, pro_time_step);}
+					else if (key == "pro_scale") {pro_scale = profile_number(key, value, pro_scale);}
+					else if (key == "pro_number_channels") {pro_number_channels = profile_number(key, value, pro_number_channels);}
+					else if (key == "pro_crop") {pro_crop = profile_number(key, value, pro_crop);}
+					else if (key == "pro_track_step") {pro_track_step = profile_number(key, value, pro_track_step);}
+					else if (key == "pro_diameter") {pro_diameter = profile_number(key, value, pro_diameter);}
+
+//true/false
+					else if (key == "pro_track") {pro_track = (toLowerCase(value) == "true");}
+
+//digit strings - kept as text so leading zeros survive (e.g. 0101)
+					else if (key == "pro_view") {pro_view = value;}
+					else if (key == "pro_view2") {pro_view2 = value;}
+					else if (key == "pro_norm") {pro_norm = value;}
+
+//comma separated list of LUT names
+					else if (key == "pro_channels") {
+						names = split(value, ",");
+						for (i=0; i<names.length; i++) {
+							addToArray(trim_string(names[i]), pro_channels, i);
+						}
+					}
+
+//one digit per role (Cyan,Green,Red,Far-red,Brightfield), 0 = absent
+					else if (key == "pro_channel_order") {
+						for (i=0; i<pro_channel_order.length; i++) {
+							if (i < lengthOf(value)) {
+								addToArray(parseInt(substring(value, i, i+1)), pro_channel_order, i);
+							} else {
+								addToArray(0, pro_channel_order, i);
+							}
+						}
+					}
+
+					else {
+						print("fucci_tools_profile.txt: unknown setting '"+key+"' ignored");
+					}
+				}
+			}
 	}
+}
+
+function trim_string(s) {
+//removes leading and trailing whitespace, including the \r left by Windows line endings
+	return replace(s, "^\\s+|\\s+$", "");
+}
+
+function profile_number(key, value, default_value) {
+//converts a profile value to a number, keeping the default if it is not a number
+	n = parseFloat(value);
+	if (isNaN(n)) {
+		print("fucci_tools_profile.txt: '"+key+" = "+value+"' is not a number, using "+default_value);
+		return default_value;
+	}
+	return n;
 }
 
 function addToArray(value, array, position) {

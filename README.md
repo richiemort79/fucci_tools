@@ -75,7 +75,15 @@ pro_view2 = 10000              # channels shown while drawing the cilium
 pro_diameter = 10              # nuclear ROI diameter in px
 ```
 
-> **Important:** the file is read **by line position and character offset**, not by key name. Keep the lines in exactly this order, keep the `key = value` spacing (one space on each side of `=`), and don't add comments or blank lines above the last parameter. The `#` comments above are for explanation only and must not appear in the real file.
+Each setting is read **by its key name**, so:
+
+- lines can be in any order, and spacing around `=` doesn't matter
+- blank lines and anything after a `#` are ignored, so you can add comments (the example above is a valid profile)
+- any setting you leave out keeps its built-in default
+- an unknown key or a non-numeric value is reported in the Log window and ignored
+- Windows line endings are fine
+
+Keep the digit settings (`pro_channel_order`, `pro_view`, `pro_view2`, `pro_norm`) as plain digits. Leading zeros, as in `0101`, are kept.
 
 ## Example data
 
