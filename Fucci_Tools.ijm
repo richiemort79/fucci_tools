@@ -1124,6 +1124,11 @@ macro "Reanalyze Action Tool - Cad8DccCd54D9bCed8D88C676DdfC7adDd2Cbc5D99CefeD1c
 //requires an open results table and the corresponding image
 //first run intialise and tweak parameters or load a processed dataset
 
+// Check for results table
+	if (!isOpen("Results")) {
+    	exit("There is no Results table open");
+	}
+
 // Check that image title matches the "Image_ID" entry in Results table
 	testID = getTitle();
 	dataID = getResultString("Image_ID", 1);
@@ -1132,7 +1137,7 @@ macro "Reanalyze Action Tool - Cad8DccCd54D9bCed8D88C676DdfC7adDd2Cbc5D99CefeD1c
 // print(testID + " " + dataID);
 
 	if (testID == dataID) {
-    	print("PASS");
+    	//print("PASS");
 	} else {
     	choice = getBoolean("The Image name does not match the ImageID in the results table. Continue?");
     
